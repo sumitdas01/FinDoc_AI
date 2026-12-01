@@ -43,7 +43,6 @@
 ```
 findoc-ai/
 ├── README.md                           # Setup & deployment guide (this file)
-├── INTERVIEW_GUIDE.md                  # Key design decisions, trade-offs & interview Q&A
 ├── docker-compose.yml                  # 4-container stack (Postgres, Python AI, Java Policy, Nginx UI)
 ├── render.yaml                         # Render Blueprint (API + Postgres + Static SPA)
 ├── .env.example                        # Environment configuration template
