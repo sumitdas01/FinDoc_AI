@@ -12,8 +12,6 @@
 
 > **Core Engineering Principle:** *AI handles classification, extraction, and evidence retrieval; deterministic Python `Decimal` code computes 100% of financial arithmetic.*
 >
-> **Preparing for an AI Engineer / FDE Interview?** Read [`INTERVIEW_GUIDE.md`](./INTERVIEW_GUIDE.md) for all architecture decisions, trade-offs, Q&A, and a 3-minute live demo script.
-
 ---
 
 ## 1. System Architecture
