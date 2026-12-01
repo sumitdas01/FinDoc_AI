@@ -1,0 +1,71 @@
+version: '3.8'
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: findoc-postgres
+    restart: always
+    environment:
+      POSTGRES_DB: findoc_db
+      POSTGRES_USER: findoc_user
+      POSTGRES_PASSWORD: findoc_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U findoc_user -d findoc_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+  python-ai:
+    build:
+      context: ./services/python-ai
+      dockerfile: Dockerfile
+    container_name: findoc-python-ai
+    restart: always
+    environment:
+      - DATABASE_URL=postgresql://findoc_user:findoc_password@postgres:5432/findoc_db
+      - DEFAULT_CLASSIFIER=mock-jev
+      - JEV_API_KEY=${JEV_API_KEY:-}
+      - BEATAPI_API_KEY=${BEATAPI_API_KEY:-}
+      - OPENAI_API_KEY=${OPENAI_API_KEY:-}
+      - GEMINI_API_KEY=${GEMINI_API_KEY:-}
+      - POLICY_SERVICE_URL=http://java-business:8082/api/v1/business/policy/evaluate
+    ports:
+      - "8000:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    volumes:
+      - ./datasets:/app/datasets
+      - ./scripts:/app/scripts
+      - ./storage:/app/storage
+      - chromadata:/app/chroma_data
+
+  java-business:
+    build:
+      context: ./services/java-business
+      dockerfile: Dockerfile
+    container_name: findoc-java-business
+    restart: always
+    ports:
+      - "8082:8082"
+    environment:
+      - SERVER_PORT=8082
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: findoc-frontend
+    restart: always
+    ports:
+      - "3000:80"
+    depends_on:
+      - python-ai
+
+volumes:
+  pgdata:
+  chromadata:
